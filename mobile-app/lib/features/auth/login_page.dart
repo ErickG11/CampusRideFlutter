@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/storage/token_storage.dart';
 import '../../core/services/auth_service.dart';
-import '../../screens/home_screen.dart';
-import '../../screens/driver_panel_screen.dart';
+import '../../screens/shell/user_shell.dart';
+import '../../screens/shell/driver_shell.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -41,12 +41,12 @@ class _LoginPageState extends State<LoginPage> {
       if (role == "driver" || role == "conductor") {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const DriverPanelScreen()),
+          MaterialPageRoute(builder: (_) => const DriverShell()),
         );
       } else {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const UserShell()),
         );
       }
     } catch (e) {

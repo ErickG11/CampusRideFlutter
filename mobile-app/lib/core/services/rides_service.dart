@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-
 import '../config/api_config.dart';
 
 class RidesService {
@@ -8,12 +7,21 @@ class RidesService {
     required String token,
     required String campusFrom,
     required String sectorTo,
-    required String departureTimeUtcIsoZ,
-    required int seatsTotal,
+    required DateTime departureTimeUtc,
     required String carBrand,
     required String plate,
+    required int seatsTotal,
   }) async {
     final url = Uri.parse("${ApiConfig.ridesBase}${ApiConfig.createRidePath}");
+
+    final body = {
+      "campus_from": campusFrom,
+      "sector_to": sectorTo,
+      "departure_time_utc": departureTimeUtc.toIso8601String(),
+      "car_brand": carBrand,
+      "plate": plate,
+      "seats_total": seatsTotal,
+    };
 
     final res = await http.post(
       url,
@@ -21,14 +29,7 @@ class RidesService {
         "Content-Type": "application/json",
         "Authorization": "Bearer $token",
       },
-      body: jsonEncode({
-        "campus_from": campusFrom,
-        "sector_to": sectorTo,
-        "departure_time_utc": departureTimeUtcIsoZ,
-        "car_brand": carBrand,
-        "plate": plate,
-        "seats_total": seatsTotal,
-      }),
+      body: jsonEncode(body),
     );
 
     if (res.statusCode != 200 && res.statusCode != 201) {
@@ -38,21 +39,8 @@ class RidesService {
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  static Future<List<dynamic>> searchRides({
-    required String token,
-    required String campusFrom,
-    required String sectorTo,
-    required String targetTimeUtcIsoZ,
-    required int windowMinutes,
-  }) async {
-    final url = Uri.parse("${ApiConfig.ridesBase}${ApiConfig.searchRidePath}").replace(
-      queryParameters: {
-        "campus_from": campusFrom,
-        "sector_to": sectorTo,
-        "target_time_utc": targetTimeUtcIsoZ,
-        "window_minutes": windowMinutes.toString(),
-      },
-    );
+  static Future<List<dynamic>> getMyRides({required String token}) async {
+    final url = Uri.parse("${ApiConfig.ridesBase}${ApiConfig.myRidesPath}");
 
     final res = await http.get(
       url,
@@ -60,19 +48,20 @@ class RidesService {
     );
 
     if (res.statusCode != 200) {
-      throw Exception("Search rides failed: ${res.body}");
+      throw Exception("Get my rides failed: ${res.body}");
     }
 
     final data = jsonDecode(res.body);
 
-    // tu backend devuelve SearchResponse con "results"
-    if (data is Map<String, dynamic> && data["results"] is List) {
+    // ✅ Caso 1: backend devuelve {"results": [...]}
+    if (data is Map && data["results"] is List) {
       return data["results"] as List;
     }
 
-    // fallback si algún día devuelves lista directa
+    // ✅ Caso 2: backend devuelve una lista directa [...]
     if (data is List) return data;
 
+    // Si el JSON no tiene el formato esperado
     return [];
   }
 }

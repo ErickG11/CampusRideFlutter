@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from typing import Optional, List
 
@@ -6,7 +6,7 @@ from typing import Optional, List
 class RideCreateRequest(BaseModel):
     campus_from: str = Field(..., min_length=2, max_length=60)
     sector_to: str = Field(..., min_length=2, max_length=60)
-    departure_time_utc: datetime  # ISO-8601 con zona, ej: 2026-01-07T10:00:00Z
+    departure_time_utc: datetime
 
     car_brand: Optional[str] = Field(None, max_length=60)
     plate: Optional[str] = Field(None, max_length=20)
@@ -15,6 +15,8 @@ class RideCreateRequest(BaseModel):
 
 
 class RideResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)  # ✅ para SQLAlchemy
+
     id: int
     driver_id: int
     campus_from: str
@@ -24,6 +26,10 @@ class RideResponse(BaseModel):
     plate: Optional[str] = None
     seats_total: int
     status: str
+
+
+class MyRidesResponse(BaseModel):
+    results: List[RideResponse]
 
 
 class SearchResponse(BaseModel):

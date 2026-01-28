@@ -1,4 +1,7 @@
 services:
+  # -------------------------
+  # Postgres DBs
+  # -------------------------
   postgres-auth:
     image: postgres:16
     container_name: postgres-auth
@@ -8,6 +11,14 @@ services:
       POSTGRES_PASSWORD: auth_pass
     ports:
       - "5433:5432"
+    volumes:
+      - pgdata-auth:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
 
   postgres-rides:
     image: postgres:16
@@ -18,6 +29,14 @@ services:
       POSTGRES_PASSWORD: rides_pass
     ports:
       - "5434:5432"
+    volumes:
+      - pgdata-rides:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rides_user -d rides_db -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
 
   postgres-seats:
     image: postgres:16
@@ -28,6 +47,14 @@ services:
       POSTGRES_PASSWORD: seats_pass
     ports:
       - "5435:5432"
+    volumes:
+      - pgdata-seats:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seats_user -d seats_db -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
 
   postgres-joins:
     image: postgres:16
@@ -38,7 +65,18 @@ services:
       POSTGRES_PASSWORD: joins_pass
     ports:
       - "5436:5432"
+    volumes:
+      - pgdata-joins:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U joins_user -d joins_db -h localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
 
+  # -------------------------
+  # Microservices
+  # -------------------------
   auth-service:
     build: ./auth-service
     ports:
@@ -46,7 +84,9 @@ services:
     env_file:
       - ./auth-service/.env
     depends_on:
-      - postgres-auth
+      postgres-auth:
+        condition: service_healthy
+    restart: unless-stopped
 
   rides-service:
     build: ./rides-service
@@ -55,8 +95,11 @@ services:
     env_file:
       - ./rides-service/.env
     depends_on:
-      - postgres-rides
-      - auth-service
+      postgres-rides:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    restart: unless-stopped
 
   seats-service:
     build: ./seats-service
@@ -65,8 +108,17 @@ services:
     env_file:
       - ./seats-service/.env
     depends_on:
-      - postgres-seats
-      - auth-service
+      postgres-seats:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    restart: unless-stopped
+
+  realtime-service:
+    build: ./realtime-service
+    ports:
+      - "8006:8006"
+    restart: unless-stopped
 
   joins-service:
     build: ./joins-service
@@ -75,10 +127,15 @@ services:
     env_file:
       - ./joins-service/.env
     depends_on:
-      - postgres-joins
-      - seats-service
-      - realtime-service
-      - auth-service
+      postgres-joins:
+        condition: service_healthy
+      seats-service:
+        condition: service_started
+      realtime-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+    restart: unless-stopped
 
   matching-service:
     build: ./matching-service
@@ -87,10 +144,14 @@ services:
     env_file:
       - ./matching-service/.env
     depends_on:
-      - rides-service
-      - auth-service
+      rides-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+    restart: unless-stopped
 
-  realtime-service:
-    build: ./realtime-service
-    ports:
-      - "8006:8006"
+volumes:
+  pgdata-auth:
+  pgdata-rides:
+  pgdata-seats:
+  pgdata-joins:

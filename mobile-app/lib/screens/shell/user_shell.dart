@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../tabs/search_tab.dart';
 import '../tabs/account_tab.dart';
 
@@ -11,9 +10,9 @@ class UserShell extends StatefulWidget {
 }
 
 class _UserShellState extends State<UserShell> {
-  int _index = 0;
+  int _idx = 0;
 
-  final _tabs = const [
+  final _pages = const [
     SearchTab(),
     AccountTab(),
   ];
@@ -21,11 +20,11 @@ class _UserShellState extends State<UserShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("CampusRide - Usuario")),
-      body: _tabs[_index],
+      appBar: AppBar(title: const Text("CampusRide")),
+      body: _pages[_idx],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+        currentIndex: _idx,
+        onTap: (i) => setState(() => _idx = i),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.search), label: "Buscar"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Cuenta"),

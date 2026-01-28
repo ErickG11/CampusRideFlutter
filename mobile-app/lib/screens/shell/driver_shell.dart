@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-
+import '../tabs/driver_home_tab.dart';
 import '../tabs/create_ride_tab.dart';
-import '../tabs/search_tab.dart';
 import '../tabs/account_tab.dart';
 
 class DriverShell extends StatefulWidget {
@@ -12,25 +11,25 @@ class DriverShell extends StatefulWidget {
 }
 
 class _DriverShellState extends State<DriverShell> {
-  int _index = 0;
+  int _idx = 0;
 
-  final _tabs = const [
+  final _pages = const [
+    DriverHomeTab(),
     CreateRideTab(),
-    SearchTab(),
     AccountTab(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("CampusRide - Conductor")),
-      body: _tabs[_index],
+      appBar: AppBar(title: const Text("Panel Conductor")),
+      body: _pages[_idx],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+        currentIndex: _idx,
+        onTap: (i) => setState(() => _idx = i),
         items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.list_alt), label: "Mis rutas"),
           BottomNavigationBarItem(icon: Icon(Icons.add_road), label: "Crear"),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Buscar"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Cuenta"),
         ],
       ),
